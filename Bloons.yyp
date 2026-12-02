@@ -37,7 +37,7 @@
   "ForcedPrefabProjectReferences":[],
   "IncludedFiles":[
     {"$GMIncludedFile":"","%Name":"BloonData.txt","CopyToMask":-1,"filePath":"datafiles","name":"BloonData.txt","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
-    {"$GMIncludedFile":"","%Name":"RoundData.txt","CopyToMask":-1,"filePath":"datafiles","name":"RoundData.txt","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+    {"$GMIncludedFile":"","%Name":"WaveData.txt","CopyToMask":-1,"filePath":"datafiles","name":"WaveData.txt","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
   ],
   "isEcma":false,
   "LibraryEmitters":[],

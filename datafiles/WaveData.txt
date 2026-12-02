@@ -1,0 +1,15 @@
+{	x5 red /45 	}
+{	x10 red /30 	}
+{	x5 red /30 	x5 blue /30 	}
+{	x10 blue /40 	}
+{	x12 red /15 	x4 green /50 |75 	}
+{	x5 red /75 	x5 blue /75 =25 	x5 green /75 =50 	}
+{	x6 blue /30 	x3 yellow /60 |30 	x6 blue /30 	}
+{	x8 green /50 	x5 yellow /80 =15 	}
+{	x2 pink /50 	x2 pink /50 |100 	}
+{	x4 red /40 	x4 blue /40 	x4 green /40 	x4 yellow /40 	x4 pink /40 	}
+{	x5 violet /75 	x5 pink /30 	}
+{	x2 black /180 	}
+{	x4 teal /80 	}
+{	x3 white /120 	}
+{	x3 lime /90 	}

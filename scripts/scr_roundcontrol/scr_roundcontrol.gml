@@ -33,6 +33,9 @@ function resetround()
 	rate = ceil(100 / (1 + 2 * log10(currentRound)));
 	maxblns = floor(min(10 + sqrt(currentRound), 20) * (1 + 2 * log10(currentRound)));
 	maxbudget = 10 * (1 + 2 * log10(currentRound)) * dif * 200;
+	budget = maxbudget;
+	blns = maxblns;
+	roundlength = 60;
 	hasSeen = array_create(array_length(DataManager.BloonData), false);
 	shmupLeftBound = 0;
 	shmupRightBound = room_width - 8 * 60;
@@ -51,8 +54,47 @@ function resetround()
 
 function startround()
 {
-	budget = maxbudget;
-	blns = maxblns;
+	if (currentRound >= array_length(DataManager.WaveData))
+	{
+		procedualRounds = true;
+		rate = ceil(100 / (1 + 2 * log10(currentRound)));
+		maxblns = floor(min(10 + sqrt(currentRound), 20) * (1 + 2 * log10(currentRound)));
+		maxbudget = 10 * (1 + 2 * log10(currentRound)) * dif * 200;
+		budget = maxbudget;
+		blns = maxblns;
+		roundlength = maxblns * rate;
+	}
+	else 
+	{
+		procedualRounds = false;
+		waveData = DataManager.WaveData[currentRound];
+		pendingGroups = [];
+		for (var j = 0; j < array_length(waveData); j++)
+		{
+			array_push(pendingGroups, { groupInfo : waveData[j] });
+		}
+		for (var j = 0; j < array_length(pendingGroups); j++)
+		{
+			var group = pendingGroups[j];
+			group.typeIndex = group.groupInfo.typeIndex;
+			group.mods = group.groupInfo.mods;
+			group.amt = floor(group.groupInfo.amt * 100 / SpawnAmountFactor);
+			group.spacing = group.groupInfo.spacing * 100 / SpawnRateFactor;
+			group.offset = group.groupInfo.offset * 100 / SpawnRateFactor;
+			group.offsetreference = group.groupInfo.offsetreference;
+		}
+		roundlength = 0;
+		for (var j = 0; j < array_length(pendingGroups); j++)
+		{
+			var group = pendingGroups[j];
+			group._resolvedTime = resolveoffset(pendingGroups, j);
+			group._spawnedAmt = 0;
+			var groupEnd = group._resolvedTime + wavegrouplength(group, false);
+			if (groupEnd > roundlength) roundlength = groupEnd;
+		}
+	}
+	wait = 0;
+	/*
 	if (variable_instance_exists(PlayerModel, "money")) GameManager.DebugRoundMonies[currentRound-1] = PlayerModel.money;
 	if (currentRound == 201)
 	{
@@ -67,7 +109,7 @@ function startround()
 		var file = file_text_open_write(working_directory + "debug_" + string(GameManager.debugOutputIndex) + ".txt");
 		file_text_write_string(file, str);
 		file_text_close(file);
-	}
+	}*/
 }
 
 function endround()
@@ -113,9 +155,6 @@ function endround()
 	else if (currentRound == 121) { BloonIncomeFactor = 10; RoundIncomeFactor = 500; }
 	if (currentRound == 71) clusterMode = 1;
 	//AllIncomeFactor += 5;
-	rate = ceil(100 / (1 + 2 * log10(currentRound)));
-	maxblns = floor(min(10 + sqrt(currentRound), 20) * (1 + 2 * log10(currentRound)));
-	maxbudget = 10 * (1 + 2 * log10(currentRound)) * dif * 200;
 	startround();
 }
 
@@ -183,7 +222,7 @@ function spawnbloon(type, mods = -1, removemods = -1, hp = -999999.5, isCluster 
 			audio_play_sound(MoabWarHorn, 800, false, 4);
 		}
 	}
-	if (true)
+	if (false)
 	{
 		var m = DataManager.BloonData[typeInd].money * GameManager.BloonIncomeFactor * GameManager.AllIncomeFactor;
 		PlayerModel.bloonFrac += m;

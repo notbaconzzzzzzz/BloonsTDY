@@ -45,15 +45,19 @@ if (selectedGroup != -1)
 	}
 	if (keyboard_check_pressed(186)) // ;
 	{
-		if (shift) selectedGroup.spacing = ceil(selectedGroup.spacing / 5 - 1) * 5;
-		else selectedGroup.spacing -= 1;
+		if (shift && alt) selectedGroup.offset = ceil(selectedGroup.spacing / 60 - 1) * 60;
+		else if (shift) selectedGroup.spacing = ceil(selectedGroup.spacing / 15 - 1) * 15;
+		else if (alt) selectedGroup.spacing -= 1;
+		else selectedGroup.spacing -= 5;
 		if (selectedGroup.spacing < 0) selectedGroup.spacing = 0;
 		flag = true;
 	}
 	if (keyboard_check_pressed(222)) // '
 	{
-		if (shift) selectedGroup.spacing = floor(selectedGroup.spacing / 5 + 1) * 5;
-		else selectedGroup.spacing += 1;
+		if (shift && alt) selectedGroup.offset = floor(selectedGroup.spacing / 60 + 1) * 60;
+		else if (shift) selectedGroup.spacing = floor(selectedGroup.spacing / 15 + 1) * 15;
+		else if (alt) selectedGroup.spacing += 1;
+		else selectedGroup.spacing += 5;
 		flag = true;
 	}
 	if (keyboard_check_pressed(188)) // ,

@@ -23,30 +23,63 @@ for (var i = 0; i < blnsnd.TOTAL_COUNT; i++)
 
 for (var i = 0; i < gameSpeed; i++)
 {
-	if (true) wait++;
-	if (wait >= delay)
+	if (procedualRounds)
 	{
-		wait = 0;
-		var bloonData = spawnrandombloon();
-		delay = rate;
-		budget -= bloonData.dif;
-		if (is_struct(bloonData.moab))
+		if (true) wait++;
+		if (blns > 0)
 		{
-			delay *= 2 * power(2, bloonData.moab.class);
-			blns -= 2 * power(2, bloonData.moab.class);
+			if (wait >= delay)
+			{
+				wait = 0;
+				var bloonData = spawnrandombloon();
+				delay = rate;
+				budget -= bloonData.dif;
+				if (is_struct(bloonData.moab))
+				{
+					delay *= 2 * power(2, bloonData.moab.class);
+					blns -= 2 * power(2, bloonData.moab.class);
+				}
+				else
+				{
+					blns -= 1;
+				}
+			}
 		}
-		else
+		else if (!instance_exists(Bloon)) endround();
+	}
+	else
+	{
+		if (true) wait++;
+		if (array_length(pendingGroups) > 0)
 		{
-			blns -= 1;
+			for (var j = 0; j < array_length(pendingGroups); j++)
+			{
+				var group = pendingGroups[j];
+				if (wait >= group._resolvedTime + group._spawnedAmt * group.spacing)
+				{
+					var num = 1;
+					if (group.spacing < 1)
+					{
+						if (group.spacing <= 0) num = group.amt - group._spawnedAmt;
+						else num = floor(wait - group._resolvedTime - group._spawnedAmt * group.spacing) / group.spacing + 1;
+					}
+					if (num + group._spawnedAmt > group.amt) num = group.amt - group._spawnedAmt;
+					for (var n = 0; n < num; n++) spawnbloon(group.typeIndex, group.mods);
+					group._spawnedAmt += num;
+					if (group._spawnedAmt >= group.amt)
+					{
+						array_delete(pendingGroups, j, 1);
+						j--;
+					}
+				}
+			}
 		}
-		if (blns <= 0)
-		{
-			endround();
-		}
-	}/*
+		else if (!instance_exists(Bloon)) endround();
+	}
+	
 	with (Bloon) if (instance_exists(id) && typeIndex != -1) event_user(0);
 	with (Tower) if (instance_exists(id)) event_user(0);
-	with (ProjBase) if (instance_exists(id)) event_user(0);*/
+	with (ProjBase) if (instance_exists(id)) event_user(0);
 	ticksPasted++;
 }
 

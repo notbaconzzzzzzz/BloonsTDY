@@ -6,6 +6,7 @@ function datafileread()
 	currentInd = 0;
 	word = "";
 	prevWord = "";
+	ignoreNextNextWord = false;
 	if (currentOpenFile != -1)
 	{
 		currentSentence = file_text_readln(currentOpenFile);
@@ -22,11 +23,12 @@ function datafileread()
 	currentInd = 0;
 	word = "";
 	prevWord = "";
+	ignoreNextNextWord = false;
 	if (currentOpenFile != -1)
 	{
 		currentSentence = file_text_readln(currentOpenFile);
 		currentSentenceLength = string_length(currentSentence);
-		WaveData = [[{type : "red", mods : atr.none, removemods : atr.none, amount : 1, spacing : 30, offset : 0}]];
+		WaveData = [[{type : "red", typeIndex : 0, mods : atr.none, removemods : atr.none, amt : 1, spacing : 30, offset : 0, offsetreference : -1}]];
 		discriminantMode = false;
 		lineMode = false;
 		parsewavedata();
@@ -50,6 +52,11 @@ function isnumber(char)
 
 function nextword()
 {
+	if (ignoreNextNextWord) 
+	{
+		ignoreNextNextWord = false;
+		return word;
+	}
 	var whiteSpace = [" ", "\n", "\r", "\t", "\f", "\v"];
 	var specialChar = ["{", "}", ";"];
 	if (discriminantMode)
@@ -97,6 +104,8 @@ function nextword()
 
 function parsebloondata()
 {
+	discriminantMode = true;
+	lineMode = true;
 	var bloonInd = 0;
 	while (word != "\r")
 	{
@@ -359,54 +368,157 @@ function parsebloondata()
 
 function parsewavedata()
 {
-	var waveId = 0;
+	discriminantMode = false;
+	lineMode = false;
+	var waveId = 1;
+	var groupId = 0;
 	while (true)
 	{
 		nextword();
 		if (word == "\r") return;
 		else if (word == "{")
 		{
-			waveId++;
-			var data = {type : "red", mods : atr.none, removemods : atr.none, amount : 1, spacing : 30, offset : 0};
+			var wave = [];
+			groupId = 0;
 			while (true)
 			{
-				nextword();
-				var firstLetter = string_char_at(word, 1);
-				if (word == "\r") return;
-				else if (word == "}") break;
-				else if (firstLetter == "x")
+				var group = {type : "", typeIndex : -1, mods : atr.none, removemods : atr.none, amt : 1, spacing : 30, offset : 0, offsetreference : groupId - 1};
+				while (true)
 				{
-					amount = word;
-				}
-				else if (firstLetter == "/" || firstLetter == "*")
-				{
-					spacing = word;
-				}
-				else if (isletter(firstLetter))
-				{
-					word = string_lower(word);
-					data.mods |= getatrfromstring(word);
-				}
-				else if (string_length(word) >= 2 && isletter(string_char_at(word, 2)) && (firstLetter == "-" || firstLetter == "+"))
-				{
-					word = string_lower(string_delete(word, 1, 1));
-					if (firstLetter == "-")
+					nextword();
+					var firstLetter = string_char_at(word, 1);
+					if (word == "\r") return;
+					else if (word == ";") break;
+					else if (word == "}") break;
+					else if (firstLetter == "x")
 					{
-						data.removemods |= getatrfromstring(word);
+						if (group.typeIndex != -1) { ignoreNextNextWord = true; break; }
+						group.amt = real(string_delete(word, 1, 1));
 					}
-					else
+					else if (firstLetter == "/") // || firstLetter == "*")
 					{
-						data.mods |= getatrfromstring(word);
+						group.spacing = real(string_delete(word, 1, 1));
 					}
+					else if (isletter(firstLetter))
+					{
+						word = string_lower(word);
+						var bloonInd = array_get_index(DataManager.BloonOrd, word);
+						if (bloonInd == -1)
+						{
+							if (group.typeIndex != -1) { ignoreNextNextWord = true; break; }
+							group.mods |= getatrfromstring(word);
+						}
+						else
+						{
+							if (group.typeIndex != -1) { ignoreNextNextWord = true; break; }
+							group.type = word;
+							group.typeIndex = bloonInd;
+						}
+					}
+					else if (string_length(word) >= 2 && isletter(string_char_at(word, 2)) && (firstLetter == "-" || firstLetter == "+"))
+					{
+						if (group.typeIndex != -1) { ignoreNextNextWord = true; break; }
+						word = string_lower(string_delete(word, 1, 1));
+						if (firstLetter == "-")
+						{
+							group.removemods |= getatrfromstring(word);
+						}
+						else
+						{
+							group.mods |= getatrfromstring(word);
+						}
+					}
+					else if (firstLetter == "=" || firstLetter == "|")
+					{
+						if (firstLetter == "=")
+						{
+							group.offsetreference = -1;
+							if (string_length(word) > 1) group.offset = real(string_delete(word, 1, 1));
+						}
+						else
+						{
+							var things = string_split(word, "|");
+							if (array_length(things) == 2)
+							{
+								group.offsetreference = groupId - 1;
+								if (string_length(things[1]) > 0) group.offset = real(things[1]);
+							}
+							else if (array_length(things) == 3)
+							{
+								if (string_length(things[1]) > 0) group.offsetreference = real(things[1]);
+								else group.offsetreference = groupId - 2;
+								if (string_length(things[2]) > 0) group.offset = real(things[2]);
+							}
+						}
+					}
+				}
+				if (group.typeIndex == -1) { group.type = "red"; group.typeIndex = 0; }
+				wave[groupId] = group;
+				groupId++;
+				if (word == "}") break;
+			}
+			WaveData[waveId] = wave;
+			waveId++;
+		}
+	}
+}
+
+function conpresswavedata(data)
+{
+	var str = "";
+	for (var waveId = 1; waveId < array_length(data); waveId++)
+	{
+		var wave = data[waveId];
+		str += "{\t";
+		for (var j = 0; j < array_length(wave); j++)
+		{
+			var group = wave[j];
+			if (group.amt != 1) str += "x" + string(group.amt) + " ";
+			for (var k = 0; k < 32; k++)
+			{
+				var a = int64(1) << k;
+				if (has(group.mods, a))
+				{
+					if (has(atr.allinherit, a)) str += getstringfromatr(a) + " ";
+					else str += "+" + getstringfromatr(a) + " ";
+				}
+			}
+			str += group.bloonData.type + " ";
+			if (group.amt != 1 || group.spacing != 30) str += "/" + string(group.spacing) + " ";
+			if (group.offsetreference == -1)
+			{
+				if (group.offset != 0)
+				{
+					str += "=" + string(group.offset) + " ";
+				}
+				else if (j != 0)
+				{
+					str += "=" + " ";
+				}
+			}
+			else if (group.offsetreference == j - 1)
+			{
+				if (group.offset != 0)
+				{
+					str += "|" + string(group.offset) + " ";
+				}
+			}
+			else
+			{
+				if (group.offset != 0)
+				{
+					str += "|" + string(group.offsetreference) + "|" + string(group.offset) + " ";
 				}
 				else
 				{
-					offset = word;
+					str += "|" + string(group.offsetreference) + "|" + " ";
 				}
 			}
-			WaveData[waveId] = data;
+			str += "\t";
 		}
+		str += "}\n";
 	}
+	return str;
 }
 
 function stringify(num, mindigits = 2, maxdigits = 4, forcelessthanzero = true)

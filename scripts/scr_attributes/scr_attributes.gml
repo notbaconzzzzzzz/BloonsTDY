@@ -133,6 +133,46 @@ function getatrfromstring(str)
 	return atr.none;
 }
 
+function getstringfromatr(a)
+{
+	switch (a)
+	{
+		case atr.hard: return "hard";
+		case atr.hardy: return "hardy";
+		case atr.heavy: return "heavy";
+		case atr.ceramic: return "ceramic";
+		case atr.moab: return "moab";
+		case atr.titan: return "titan";
+		case atr.amber: return "amber";
+		case atr.ice: return "ice";
+		case atr.indigo: return "indigo";
+		case atr.hex: return "hex";
+		case atr.hah: return "hah";
+		case atr.kant: return "kant";
+		case atr.bob: return "bob";
+		case atr.tide: return "tide";
+		case atr.honey: return "honey";
+		case atr.black: return "black";
+		case atr.white: return "white";
+		case atr.purple: return "purple";
+		case atr.lead: return "lead";
+		case atr.aqua: return "aqua";
+		case atr.crystal: return "crystal";
+		case atr.frozen: return "frozen";
+		case atr.clay: return "clay";
+		case atr.camo: return "camo";
+		case atr.regrow: return "regrow";
+		case atr.stream: return "stream";
+		case atr.fort: return "fort";
+		case atr.latex: return "latex";
+		case atr.ostuffed: return "ostuffed";
+		case atr.ustuffed: return "ustuffed";
+		case atr.hive: return "hive";
+		case atr.mega: return "mega";
+	}
+	return "err";
+}
+
 function getatrfromletter(str)
 {
 	switch (str)
